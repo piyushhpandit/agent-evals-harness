@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+results/results.json
+results/summary.md
+results/pass_rate_by_category.svg
+
+
+
+
+
+
+
