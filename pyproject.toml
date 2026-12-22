@@ -1,0 +1,9 @@
+[project]
+name = "agent-evals-harness"
+version = "0.1.0"
+description = "Evaluation harness for a tool-using LLM support agent: golden set, deterministic checks, LLM-as-judge, adversarial cases, CI regression gate."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+live = ["anthropic>=0.40"]
