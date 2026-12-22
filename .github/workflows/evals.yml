@@ -1,0 +1,59 @@
+name: evals
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also run live Claude evals (needs ANTHROPIC_API_KEY secret)"
+        type: boolean
+        default: false
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests (checkers, mock agent, dataset)
+        run: python -m unittest discover -s tests -v
+      - name: Mock eval run + regression gate
+        run: python src/run_evals.py --mode mock
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-mock
+          path: |
+            results/results.json
+            results/summary.md
+            results/pass_rate_by_category.svg
+
+  live:
+    # Manual only: live runs cost money and need the API key secret.
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+      JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Live eval run + regression gate
+        run: python src/run_evals.py --mode live
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-live
+          path: |
+            results/results.json
+            results/summary.md
+            results/pass_rate_by_category.svg
